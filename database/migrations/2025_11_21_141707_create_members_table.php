@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->date('start_date');
             $table->unsignedBigInteger('plan_id')->nullable(); // Foreign key, nullable
+            $table->string('photo')->nullable();
             $table->timestamps();
 
             // Foreign Key Constraint with onDelete('set null')

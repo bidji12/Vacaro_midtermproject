@@ -108,7 +108,7 @@
                         Add New Member
                     </h2>
 
-                    <form method="POST" action="{{ route('members.store') }}" class="grid gap-4 md:grid-cols-2">
+                    <form method="POST" action="{{ route('members.store') }}" enctype="multipart/form-data" class="grid gap-4 md:grid-cols-2">
                         @csrf
 
                         <div>
@@ -153,10 +153,39 @@
                                 class="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100">
                                 <option value="">Select a plan</option>
                                 @foreach ($plans as $plan)
-                                    <option value="{{ $plan->id }}">{{ $plan->name }} - ₱{{ $plan->price }}
-                                    </option>
+                                    <option value="{{ $plan->id }}">{{ $plan->name }}</option>
                                 @endforeach
                             </select>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                                Member Photo (Optional)
+                            </label>
+
+                            <input
+                                type="file"
+                                name="member_photo"
+                                accept="image/jpeg,image/png,image/jpg"
+                                class="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm shadow-sm
+                                    file:mr-4 file:rounded-md file:border-0
+                                    file:bg-blue-50 file:px-4 file:py-2
+                                    file:text-sm file:font-medium file:text-blue-700
+                                    hover:file:bg-blue-100
+                                    focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20
+                                    dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100
+                                    dark:file:bg-blue-900/30 dark:file:text-blue-400"
+                            >
+
+                            <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                                JPG, PNG, or JPEG. Max size 2MB.
+                            </p>
+
+                            @error('member_photo')
+                                <p class="mt-1 text-xs text-red-600 dark:text-red-400">
+                                    {{ $message }}
+                                </p>
+                            @enderror
                         </div>
 
                         <div class="md:col-span-2">
@@ -165,6 +194,107 @@
                                 Add Member
                             </button>
                         </div>
+                    </form>
+                </div>
+
+                <div class="rounded-xl border border-neutral-200 bg-gradient-to-b from-neutral-50 via-neutral-100 to-neutral-50
+            p-6 dark:border-neutral-700 dark:from-neutral-900 dark:via-neutral-800 dark:to-neutral-900">
+
+                    {{-- Header + Export --}}
+                    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+                                Search & Filter Members
+                            </h2>
+                            <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+                                Find members by name, email, or plan
+                            </p>
+                        </div>
+
+                        <form method="GET" action="{{ route('members.export') }}">
+                            <input type="hidden" name="search" value="{{ request('search') }}">
+                            <input type="hidden" name="plan_filter" value="{{ request('plan_filter') }}">
+
+                            <button type="submit"
+                                class="inline-flex items-center gap-2 rounded-lg
+                                    bg-blue-600 px-4 py-2 text-sm font-medium text-white
+                                    transition hover:bg-blue-700
+                                    focus:ring-2 focus:ring-blue-500/30">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                Export PDF
+                            </button>
+                        </form>
+                    </div>
+
+                    {{-- Filters --}}
+                    <form action="{{ route('dashboard') }}" method="GET"
+                        class="grid gap-4 md:grid-cols-3">
+
+                        {{-- Search --}}
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                                Search Member
+                            </label>
+                            <input
+                                type="text"
+                                name="search"
+                                value="{{ request('search') }}"
+                                placeholder="Search by name or email"
+                                class="w-full rounded-lg border border-neutral-300 bg-white
+                                    px-4 py-2 text-sm text-neutral-900 placeholder-neutral-400
+                                    focus:border-blue-500 focus:outline-none
+                                    focus:ring-2 focus:ring-blue-500/30
+                                    dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100"
+                            >
+                        </div>
+
+                        {{-- Membership Plan --}}
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                                Filter by Plan
+                            </label>
+                            <select
+                                name="plan_filter"
+                                class="w-full rounded-lg border border-neutral-300 bg-white
+                                    px-4 py-2 text-sm text-neutral-900
+                                    focus:border-blue-500 focus:outline-none
+                                    focus:ring-2 focus:ring-blue-500/30
+                                    dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100"
+                            >
+                                <option value="">All Plans</option>
+                                @foreach ($plans as $plan)
+                                    <option value="{{ $plan->id }}"
+                                        {{ request('plan_filter') == $plan->id ? 'selected' : '' }}>
+                                        {{ $plan->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        {{-- Actions --}}
+                        <div class="flex items-end gap-2">
+                            <button
+                                type="submit"
+                                class="flex-1 rounded-lg bg-blue-600 px-4 py-2
+                                    text-sm font-medium text-white
+                                    transition hover:bg-blue-700
+                                    focus:ring-2 focus:ring-blue-500/30">
+                                Apply
+                            </button>
+
+                            <a
+                                href="{{ route('dashboard') }}"
+                                class="rounded-lg border border-neutral-300 px-4 py-2
+                                    text-sm font-medium text-neutral-700
+                                    transition hover:bg-neutral-100
+                                    dark:border-neutral-600 dark:text-neutral-300 dark:hover:bg-neutral-700">
+                                Clear
+                            </a>
+                        </div>
+
                     </form>
                 </div>
 
@@ -184,6 +314,9 @@
                                         <th
                                             class="px-4 py-3 text-left text-sm font-medium text-neutral-700 dark:text-neutral-300">
                                             #</th>
+                                        <th
+                                            class="px-4 py-3 text-left text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                                            Photo</th>
                                         <th
                                             class="px-4 py-3 text-left text-sm font-medium text-neutral-700 dark:text-neutral-300">
                                             Name</th>
@@ -209,6 +342,18 @@
                                             {{ $loop->iteration }}
                                         </td>
 
+                                        <td class="px-4 py-3 text-sm text-neutral-600 dark:text-neutral-400">
+                                            @if($member->photo)
+                                                <img src="{{ asset('storage/' . $member->photo) }}" 
+                                                    alt="{{ $member->name }}" 
+                                                    class="h-10 w-10 rounded-full object-cover">
+                                            @else
+                                                <div class="h-10 w-10 rounded-full bg-neutral-200 dark:bg-neutral-700 flex items-center justify-center text-xs text-neutral-500 dark:text-neutral-400">
+                                                    N/A
+                                                </div>
+                                            @endif
+                                        </td>
+
                                         <td
                                             class="px-4 py-3 text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                                             {{ $member->name }}
@@ -223,11 +368,11 @@
                                         </td>
 
                                         <td class="px-4 py-3 text-sm text-neutral-700 dark:text-neutral-100">
-                                            {{ $member->plan_name ?? 'N/A' }}
+                                            {{ $member->plan?->name ?? 'N/A' }}
                                         </td>
 
                                         <td class="px-4 py-3 text-sm">
-                                            <button onclick="openEditMemberModal({{ json_encode($member) }})"
+                                            <button type="submit" onclick="openEditMemberModal({{ json_encode($member) }})"
                                                 class="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
                                                 Edit
                                             </button>
@@ -264,96 +409,130 @@
 
 
         <!-- EDIT MEMBER MODAL -->
-        <div id="edit-member-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50">
-            <div class="w-full max-w-2xl rounded-xl bg-white shadow-xl dark:bg-neutral-800 overflow-hidden">
+        <div id="edit-member-modal" class="fixed inset-0 hidden items-center justify-center bg-black/50 z-[9999]">
+            <div class="w-full max-w-2xl rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-800">
+                <h2 class="mb-4 text-lg font-semibold text-neutral-900 dark:text-neutral-100">Edit Member</h2>
 
-                <!-- Gradient Header -->
-                <div class="bg-gradient-to-r from-blue-500 to-indigo-600 px-6 py-4">
-                    <h2 class="text-lg font-semibold text-white">Edit Member</h2>
-                </div>
+                <form id="edit-member-form" enctype="multipart/form-data" method="POST">
+                    @csrf
 
-                <div class="p-6">
-                    <form id="edit-member-form" method="POST">
-                        @csrf
+                    <div class="grid gap-4 md:grid-cols-2">
 
-                        <div class="grid gap-4 md:grid-cols-2">
-
-                            <div>
-                                <label for="edit_member_name"
-                                    class="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Full
-                                    Name</label>
-                                <input type="text" id="edit_member_name" name="name" required
-                                    class="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-100">
-                            </div>
-
-                            <div>
-                                <label for="edit_member_email"
-                                    class="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Email</label>
-                                <input type="email" id="edit_member_email" name="email" required
-                                    class="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-100">
-                            </div>
-
-                            <div>
-                                <label for="edit_member_start_date"
-                                    class="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Start
-                                    Date</label>
-                                <input type="date" id="edit_member_start_date" name="start_date" required
-                                    class="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-100">
-                            </div>
-
-                            <div>
-                                <label for="edit_member_plan_id"
-                                    class="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
-                                    Membership Plan (Optional)
-                                </label>
-                                <select id="edit_member_plan_id" name="plan_id"
-                                    class="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-100">
-                                    <option value="">Select a plan</option>
-                                    @foreach ($plans as $plan)
-                                        <option value="{{ $plan->id }}">{{ $plan->name }} -
-                                            ₱{{ $plan->price }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Full Name</label>
+                            <input type="text" id="edit_member_name" name="name" required
+                                class="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-100">
                         </div>
 
-                        <div class="mt-6 flex justify-end gap-3">
-                            <button type="button" onclick="closeEditMemberModal()"
-                                class="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-600 dark:text-neutral-300 dark:hover:bg-neutral-700">
-                                Cancel
-                            </button>
-
-                            <button type="submit"
-                                class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-                                Update Member
-                            </button>
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Email</label>
+                            <input type="email" id="edit_member_email" name="email" required
+                                class="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-100">
                         </div>
 
-                    </form>
-                </div>
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Start Date</label>
+                            <input type="date" id="edit_member_start_date" name="start_date" required
+                                class="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-100">
+                        </div>
+
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Membership Plan (Optional)</label>
+                            <select id="edit_member_plan_id" name="plan_id"
+                                class="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-100">
+                                <option value="">Select a plan</option>
+                                @foreach ($plans as $plan)
+                                    <option value="{{ $plan->id }}">{{ $plan->name }} - ₱{{ $plan->price }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <!-- Current Member Photo Preview -->
+                        <div id="currentPhotoPreview" class="mb-3"></div>
+
+                        <input
+                            type="file"
+                            id="edit_member_photo"
+                            name="member_photo"
+                            accept="image/jpeg,image/png,image/jpg"
+                            class="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-900
+                                file:mr-4 file:rounded-md file:border-0
+                                file:bg-blue-50 file:px-4 file:py-2
+                                file:text-sm file:font-medium file:text-blue-700
+                                hover:file:bg-blue-100
+                                focus:border-blue-500 focus:outline-none
+                                focus:ring-2 focus:ring-blue-500/20
+                                dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100
+                                dark:file:bg-blue-900/30 dark:file:text-blue-400"
+                        />
+
+                        <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                            Leave empty to keep current member photo. JPG, PNG, or JPEG. Max 2MB.
+                        </p>
+                        @error('member_photo')
+                            <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+                        @enderror
+
+                    </div>
+
+                    <div class="md:col-span-2 mt-6 flex justify-end gap-3">
+                        <button type="button" onclick="closeEditMemberModal()"
+                            class="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 dark:border-neutral-600 dark:text-neutral-300 dark:hover:bg-neutral-700">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                            class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700">
+                            Update Member
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
 
         <script>
-            function toggleModal(id) {
-                document.getElementById(id).classList.toggle('hidden');
-            }
-
             function openEditMemberModal(member) {
                 const form = document.getElementById('edit-member-form');
-                form.action = `/members/${member.id}/update`;
+                form.action = `/members/${member.id}/update`; // POST route
+                form.method = 'POST'; // make sure it matches the route
 
+                // Fill the form inputs
                 document.getElementById('edit_member_name').value = member.name;
                 document.getElementById('edit_member_email').value = member.email;
                 document.getElementById('edit_member_start_date').value = member.start_date;
                 document.getElementById('edit_member_plan_id').value = member.plan_id || '';
 
-                toggleModal('edit-member-modal');
+                // Handle photo preview
+                const photoPreview = document.getElementById('currentPhotoPreview');
+                if (member.photo) {
+                    photoPreview.innerHTML = `
+                        <div class="flex items-center gap-3 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
+                            <img src="/storage/${member.photo}" alt="${member.name}" class="h-16 w-16 rounded-full object-cover">
+                            <div>
+                                <p class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Current Photo</p>
+                                <p class="text-xs text-neutral-500 dark:text-neutral-400">Upload new photo to replace</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    photoPreview.innerHTML = `
+                        <div class="rounded-lg border border-dashed border-neutral-300 p-4 text-center dark:border-neutral-600">
+                            <p class="text-sm text-neutral-500 dark:text-neutral-400">No photo uploaded</p>
+                        </div>
+                    `;
+                }
+
+                // Show modal
+                const modal = document.getElementById('edit-member-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
             }
 
             function closeEditMemberModal() {
-                toggleModal('edit-member-modal');
+                const modal = document.getElementById('edit-member-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.getElementById('edit-member-form').reset();
+                document.getElementById('currentPhotoPreview').innerHTML = '';
             }
         </script>
 </x-layouts.app>

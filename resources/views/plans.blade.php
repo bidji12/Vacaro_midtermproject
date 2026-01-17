@@ -32,7 +32,7 @@
                         <div>
                             <label for="name" class="mb-2 block text-sm font-medium text-gray-600">Plan Name</label>
                             <input type="text" name="name" id="name"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-300">
+                                class="w-full rounded-lg border text-black border-gray-300 bg-white px-4 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-300">
                             @error('name')
                                 <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                             @enderror
@@ -41,7 +41,7 @@
                             <label for="price" class="mb-2 block text-sm font-medium text-gray-600">Price
                                 (PHP)</label>
                             <input type="number" step="0.01" name="price"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-300">
+                                class="w-full rounded-lg border text-black border-gray-300 bg-white px-4 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-300">
                             @error('price')
                                 <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                             @enderror
@@ -50,7 +50,7 @@
                             <label for="duration_days" class="mb-2 block text-sm font-medium text-gray-600">Duration
                                 (Days)</label>
                             <input type="number" name="duration_days"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-300">
+                                class="w-full rounded-lg border text-black border-gray-300 bg-white px-4 py-2 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-300">
                             @error('duration_days')
                                 <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                             @enderror
